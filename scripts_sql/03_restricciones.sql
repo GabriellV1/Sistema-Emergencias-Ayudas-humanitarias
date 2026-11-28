@@ -1,6 +1,4 @@
 -- SISTEMA DE EMERGENCIAS Y AYUDA HUMANITARIA
--- Relaciones y validaciones de las tablas.
--- Ejecutar después de los archivos 01 y 02.
 
 BEGIN;
 
