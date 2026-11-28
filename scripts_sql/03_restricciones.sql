@@ -119,3 +119,13 @@ CHECK (
     fecha_salida IS NULL
     OR fecha_salida >= fecha_ingreso
 );
+
+-- Validar las fechas de las asignaciones.
+ALTER TABLE asignacion
+ADD CONSTRAINT ck_fechas_asignacion
+CHECK (
+    fecha_hora_finalizacion IS NULL
+    OR fecha_hora_finalizacion >= fecha_hora_asignacion
+);
+
+COMMIT;
