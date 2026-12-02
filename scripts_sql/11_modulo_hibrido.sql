@@ -19,3 +19,87 @@ CREATE TABLE expediente_solicitud (
             AND documento ->> 'cod_solicitud' = cod_solicitud
         )
 );
+
+-- Generar o actualizar el expediente.
+CREATE OR REPLACE FUNCTION generar_expediente_solicitud(
+    p_cod_solicitud VARCHAR,
+    p_evaluacion JSONB DEFAULT '{}'::JSONB
+)
+RETURNS JSONB
+LANGUAGE plpgsql
+AS $$
+DECLARE
+    v_codigo VARCHAR(20);
+    v_documento JSONB;
+BEGIN
+    IF p_cod_solicitud IS NULL
+       OR BTRIM(p_cod_solicitud) = '' THEN
+        RAISE EXCEPTION 'Debe indicar el código de la solicitud.';
+    END IF;
+
+    IF p_evaluacion IS NULL
+       OR jsonb_typeof(p_evaluacion) <> 'object' THEN
+        RAISE EXCEPTION 'La evaluación debe ser un objeto JSON.';
+    END IF;
+
+    v_codigo := BTRIM(p_cod_solicitud);
+
+    SELECT jsonb_build_object(
+        'cod_solicitud', sa.cod_solicitud,
+        'fecha_hora_registro', sa.fecha_hora_registro,
+        'descripcion_necesidad', sa.descripcion_necesidad,
+        'prioridad', sa.prioridad,
+        'estado_atencion', sa.estado_atencion,
+        'emergencia', jsonb_build_object(
+            'cod_emergencia', em.cod_emergencia,
+            'tipo_desastre', em.tipo_desastre,
+            'ubicacion', em.ubicacion
+        ),
+        'suministros', COALESCE(
+            (
+                SELECT jsonb_agg(
+                    jsonb_build_object(
+                        'cod_suministro', s.cod_suministro,
+                        'nombre', s.nombre,
+                        'unidad_medida', s.unidad_medida,
+                        'cantidad_solicitada', ds.cantidad_solicitada
+                    )
+                    ORDER BY s.cod_suministro
+                )
+                FROM detalle_solicitud ds
+                JOIN suministro s
+                    ON s.cod_suministro = ds.cod_suministro
+                WHERE ds.cod_solicitud = sa.cod_solicitud
+            ),
+            '[]'::JSONB
+        ),
+        'evaluacion', p_evaluacion
+    )
+    INTO v_documento
+    FROM solicitud_ayuda sa
+    JOIN emergencia em
+        ON em.cod_emergencia = sa.cod_emergencia
+    WHERE sa.cod_solicitud = v_codigo;
+
+    IF NOT FOUND THEN
+        RAISE EXCEPTION 'La solicitud % no existe.', v_codigo;
+    END IF;
+
+    INSERT INTO expediente_solicitud (
+        cod_solicitud,
+        documento,
+        actualizado_en
+    )
+    VALUES (
+        v_codigo,
+        v_documento,
+        CURRENT_TIMESTAMP
+    )
+    ON CONFLICT (cod_solicitud)
+    DO UPDATE SET
+        documento = EXCLUDED.documento,
+        actualizado_en = EXCLUDED.actualizado_en;
+
+    RETURN v_documento;
+END;
+$$;
