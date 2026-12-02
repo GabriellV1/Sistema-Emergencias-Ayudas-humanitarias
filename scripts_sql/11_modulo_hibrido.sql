@@ -103,3 +103,49 @@ BEGIN
     RETURN v_documento;
 END;
 $$;
+
+-- Crear el expediente con datos de evaluación.
+SELECT generar_expediente_solicitud(
+    'SOL001',
+    '{
+        "familias_afectadas": 25,
+        "requiere_rescate": true,
+        "acceso": {
+            "estado": "restringido",
+            "observacion": "Ingreso de vehículos por vía alterna."
+        }
+    }'::JSONB
+);
+
+-- Mostrar el documento completo.
+SELECT
+    cod_solicitud,
+    jsonb_pretty(documento) AS expediente,
+    actualizado_en
+FROM expediente_solicitud
+WHERE cod_solicitud = 'SOL001';
+
+-- Filtrar una propiedad interna de la emergencia.
+SELECT
+    cod_solicitud,
+    documento ->> 'prioridad' AS prioridad,
+    documento -> 'emergencia' ->> 'tipo_desastre' AS tipo_desastre,
+    documento -> 'emergencia' ->> 'ubicacion' AS ubicacion
+FROM expediente_solicitud
+WHERE documento -> 'emergencia' ->> 'tipo_desastre' = 'Sismo'
+ORDER BY cod_solicitud;
+
+-- Filtrar una propiedad interna de la evaluación.
+SELECT
+    cod_solicitud,
+    documento -> 'evaluacion' -> 'acceso' ->> 'estado'
+        AS estado_acceso,
+    documento -> 'evaluacion' ->> 'familias_afectadas'
+        AS familias_afectadas
+FROM expediente_solicitud
+WHERE documento @> '{
+    "evaluacion": {
+        "requiere_rescate": true
+    }
+}'::JSONB
+ORDER BY cod_solicitud;
