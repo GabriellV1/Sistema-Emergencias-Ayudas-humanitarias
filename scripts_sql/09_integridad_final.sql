@@ -41,3 +41,26 @@ CHECK (
 );
 
 COMMIT;
+
+BEGIN;
+
+-- NOT NULL no impide guardar una cadena vacia.
+ALTER TABLE solicitud_ayuda
+ADD CONSTRAINT ck_necesidad_solicitud
+CHECK (BTRIM(descripcion_necesidad) <> '');
+
+-- Complementar las cantidades positivas del archivo 03.
+-- El limite tambien excluye el valor especial NaN.
+ALTER TABLE detalle_solicitud
+ADD CONSTRAINT ck_solicitado_finito
+CHECK (cantidad_solicitada < 1000000000);
+
+ALTER TABLE detalle_entrega
+ADD CONSTRAINT ck_entregado_finito
+CHECK (cantidad_entregada < 1000000000);
+
+ALTER TABLE existencia
+ADD CONSTRAINT ck_stock_finito
+CHECK (cantidad_disponible < 1000000000);
+
+COMMIT;
