@@ -64,3 +64,25 @@ ADD CONSTRAINT ck_stock_finito
 CHECK (cantidad_disponible < 1000000000);
 
 COMMIT;
+
+BEGIN;
+
+ALTER TABLE detalle_solicitud
+DROP CONSTRAINT fk_detalle_solicitud_solicitud;
+
+ALTER TABLE detalle_solicitud
+ADD CONSTRAINT fk_detalle_solicitud_solicitud
+FOREIGN KEY (cod_solicitud)
+REFERENCES solicitud_ayuda (cod_solicitud)
+ON DELETE CASCADE;
+
+ALTER TABLE detalle_entrega
+DROP CONSTRAINT fk_detalle_entrega_entrega;
+
+ALTER TABLE detalle_entrega
+ADD CONSTRAINT fk_detalle_entrega_entrega
+FOREIGN KEY (cod_entrega)
+REFERENCES entrega (cod_entrega)
+ON DELETE CASCADE;
+
+COMMIT;
