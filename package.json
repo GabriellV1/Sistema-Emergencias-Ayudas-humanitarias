@@ -1,1 +1,14 @@
-
+{
+  "name": "sistema-emergencias-ayudas-humanitarias",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Sistema de emergencias y ayuda humanitaria",
+  "type": "module",
+  "scripts": {
+    "start": "node --env-file=.env src/server.js",
+    "dev": "node --env-file=.env --watch src/server.js"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}
