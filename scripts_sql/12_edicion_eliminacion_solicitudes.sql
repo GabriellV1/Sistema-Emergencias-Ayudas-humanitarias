@@ -164,3 +164,60 @@ BEGIN
     RETURN v_codigo;
 END;
 $$;
+
+-- Eliminar solicitudes sin movimientos asociados.
+CREATE OR REPLACE FUNCTION eliminar_solicitud(
+    p_cod_solicitud VARCHAR
+)
+RETURNS VARCHAR
+LANGUAGE plpgsql
+AS $$
+DECLARE
+    v_codigo VARCHAR(20);
+    v_estado VARCHAR(20);
+BEGIN
+    IF p_cod_solicitud IS NULL
+       OR BTRIM(p_cod_solicitud) = '' THEN
+        RAISE EXCEPTION 'Debe indicar el código de la solicitud.';
+    END IF;
+
+    v_codigo := BTRIM(p_cod_solicitud);
+
+    SELECT estado_atencion
+    INTO v_estado
+    FROM solicitud_ayuda
+    WHERE cod_solicitud = v_codigo
+    FOR UPDATE;
+
+    IF NOT FOUND THEN
+        RAISE EXCEPTION 'La solicitud % no existe.', v_codigo;
+    END IF;
+
+    IF v_estado <> 'pendiente' THEN
+        RAISE EXCEPTION 'Solo se pueden eliminar solicitudes pendientes.';
+    END IF;
+
+    IF EXISTS (
+        SELECT 1
+        FROM asignacion
+        WHERE cod_solicitud = v_codigo
+    ) THEN
+        RAISE EXCEPTION
+            'No se puede eliminar una solicitud con asignaciones.';
+    END IF;
+
+    IF EXISTS (
+        SELECT 1
+        FROM entrega
+        WHERE cod_solicitud = v_codigo
+    ) THEN
+        RAISE EXCEPTION
+            'No se puede eliminar una solicitud con entregas.';
+    END IF;
+
+    DELETE FROM solicitud_ayuda
+    WHERE cod_solicitud = v_codigo;
+
+    RETURN v_codigo;
+END;
+$$;
