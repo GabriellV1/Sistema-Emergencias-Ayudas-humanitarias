@@ -1,11 +1,13 @@
 import express from 'express';
 import { pool } from './db.js';
+import solicitudesRouter from './routes/solicitudes.js';
 
 const app = express();
 const port = Number(process.env.PORT || 3000);
 
 app.disable('x-powered-by');
 app.use(express.json({ limit: '1mb' }));
+app.use('/api/solicitudes', solicitudesRouter);
 
 app.get('/', (req, res) => {
   res.json({
