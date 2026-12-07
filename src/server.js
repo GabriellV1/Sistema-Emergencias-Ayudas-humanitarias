@@ -15,7 +15,7 @@ app.get('/', (req, res) => {
     estado: 'Servidor funcionando',
     rutas: [
       '/api/salud',
-      '/api/emergencias'
+      '/api/emergencias',
       '/api/solicitudes'
     ]
   });
