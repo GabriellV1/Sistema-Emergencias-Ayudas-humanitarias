@@ -16,6 +16,7 @@ app.get('/', (req, res) => {
     rutas: [
       '/api/salud',
       '/api/emergencias'
+      '/api/solicitudes'
     ]
   });
 });
