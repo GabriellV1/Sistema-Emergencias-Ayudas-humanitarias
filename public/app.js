@@ -1,3 +1,5 @@
+import { mostrarGestionSolicitudes } from './solicitudes-ui.js';
+
 const content = document.querySelector('#content');
 const refreshButton = document.querySelector('#refresh');
 const errorMessage = document.querySelector('#error-message');
@@ -187,19 +189,15 @@ function mostrarResumen() {
 }
 
 function mostrarSolicitudes() {
-  content.innerHTML = `
-    <section class="panel">
-      <div class="panel-heading">
-        <div>
-          <h2>Listado de solicitudes</h2>
-          <p class="panel-description">
-            ${datos.solicitudes.length} registros cargados · máximo 100
-          </p>
-        </div>
-      </div>
-      ${tablaSolicitudes(datos.solicitudes)}
-    </section>
-  `;
+  mostrarGestionSolicitudes({
+    contenedor: content,
+    solicitudes: datos.solicitudes,
+    emergencias: datos.emergencias,
+    recargar: cargar
+  }).catch((error) => {
+    errorMessage.textContent = error.message;
+    errorMessage.hidden = false;
+  });
 }
 
 function mostrarReportes() {
@@ -279,6 +277,11 @@ async function consultar(ruta) {
   const respuesta = await fetch(ruta, {
     signal: AbortSignal.timeout(15000)
   });
+
+  if (respuesta.status === 401) {
+    window.location.replace('/login.html');
+    throw new Error('Tu sesión terminó. Inicia sesión nuevamente.');
+  }
 
   if (!respuesta.ok) {
     throw new Error(`No se pudo consultar ${ruta}.`);
