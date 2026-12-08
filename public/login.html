@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#151719">
+  <title>Acceso interno | Centro de Operaciones</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      color: #242830;
+      background: #f5f6f7;
+      font-family: "Segoe UI", Arial, sans-serif;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 43% 57%;
+      min-height: 100vh;
+    }
+
+    .intro {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 52px;
+      color: #fff;
+      background: #17191d;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 1.3px;
+      line-height: 1.5;
+    }
+
+    .symbol {
+      display: grid;
+      place-items: center;
+      width: 48px;
+      height: 48px;
+      border: 1px solid #5c626b;
+      border-radius: 12px;
+      font-size: 34px;
+      font-weight: 400;
+    }
+
+    .intro h1 {
+      max-width: 420px;
+      margin: 65px 0 22px;
+      font-size: clamp(34px, 4vw, 52px);
+      font-weight: 600;
+      line-height: 1.13;
+      letter-spacing: -1.8px;
+    }
+
+    .intro p {
+      max-width: 360px;
+      color: #b2b8c1;
+      font-size: 15px;
+      line-height: 1.8;
+    }
+
+    .intro small {
+      margin-top: 60px;
+      color: #8e96a1;
+      font-size: 11px;
+    }
+
+    .form-area {
+      display: grid;
+      place-items: center;
+      padding: 44px 24px;
+    }
+
+    .form-container {
+      width: 100%;
+      max-width: 390px;
+    }
+
+    .eyebrow {
+      margin: 0 0 13px;
+      color: #858c96;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 2px;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 34px;
+      font-weight: 650;
+      letter-spacing: -1px;
+    }
+
+    .description {
+      margin: 12px 0 30px;
+      color: #757e8a;
+      font-size: 14px;
+      line-height: 1.7;
+    }
+
+    .field {
+      margin-bottom: 20px;
+    }
+
+    .field label {
+      display: block;
+      margin-bottom: 9px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .field input {
+      width: 100%;
+      height: 48px;
+      padding: 0 14px;
+      border: 1px solid #d8dde3;
+      border-radius: 9px;
+      background: #fff;
+      color: #242830;
+      font: inherit;
+    }
+
+    input:focus-visible,
+    button:focus-visible,
+    a:focus-visible {
+      outline: 3px solid #9aaabd;
+      outline-offset: 3px;
+    }
+
+    .show-password {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin: -3px 0 25px;
+      color: #68717d;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .show-password input {
+      width: 15px;
+      height: 15px;
+      accent-color: #242830;
+    }
+
+    button {
+      width: 100%;
+      min-height: 48px;
+      border: 0;
+      border-radius: 9px;
+      background: #242830;
+      color: white;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #39414b;
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
+
+    .message {
+      margin-bottom: 20px;
+      padding: 13px 15px;
+      border: 1px solid #edcece;
+      border-radius: 9px;
+      background: #fff0f0;
+      color: #944747;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    .back-link {
+      display: block;
+      margin-top: 26px;
+      color: #68717d;
+      text-align: center;
+      text-decoration: none;
+      font-size: 12px;
+    }
+
+    .back-link:hover {
+      text-decoration: underline;
+    }
+
+    .note {
+      margin: 32px 0 0;
+      padding-top: 22px;
+      border-top: 1px solid #e0e4e9;
+      color: #858d97;
+      font-size: 11px;
+      line-height: 1.7;
+    }
+
+    @media (max-width: 760px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+
+      .intro {
+        padding: 26px;
+      }
+
+      .intro h1,
+      .intro p,
+      .intro small {
+        display: none;
+      }
+
+      .form-area {
+        padding: 42px 24px;
+      }
+    }
+  </style>
+
+  <script type="module" src="/login.js"></script>
+</head>
+
+<body>
+  <div class="layout">
+    <aside class="intro">
+      <div class="brand">
+        <span class="symbol" aria-hidden="true">+</span>
+        <span>CENTRO DE<br>OPERACIONES</span>
+      </div>
+
+      <div>
+        <h1>Una atención mejor coordinada.</h1>
+        <p>
+          Gestiona solicitudes, recursos y brigadas para apoyar
+          la respuesta ante emergencias.
+        </p>
+      </div>
+
+      <small>Sistema de Emergencias y Ayuda Humanitaria</small>
+    </aside>
+
+    <main class="form-area">
+      <div class="form-container">
+        <p class="eyebrow">ACCESO INTERNO</p>
+        <h2>Inicia sesión</h2>
+        <p class="description">
+          Ingresa con tu cuenta para acceder a las funciones autorizadas.
+        </p>
+
+        <div id="login-error" class="message" role="alert" hidden></div>
+
+        <form id="login-form">
+          <div class="field">
+            <label for="nombre_usuario">Usuario</label>
+            <input
+              id="nombre_usuario"
+              name="nombre_usuario"
+              type="text"
+              autocomplete="username"
+              autocapitalize="none"
+              spellcheck="false"
+              maxlength="50"
+              placeholder="Tu nombre de usuario"
+              required
+            >
+          </div>
+
+          <div class="field">
+            <label for="password">Contraseña</label>
+            <input
+              id="password"
+              name="password"
+              type="password"
+              autocomplete="current-password"
+              maxlength="256"
+              placeholder="Tu contraseña"
+              required
+            >
+          </div>
+
+          <label class="show-password">
+            <input id="show-password" type="checkbox">
+            Mostrar contraseña
+          </label>
+
+          <button id="login-button" type="submit">Iniciar sesión</button>
+        </form>
+
+        <a class="back-link" href="/">← Volver a la consulta pública</a>
+
+        <p class="note">
+          Para consultar la información pública de emergencias
+          no necesitas una cuenta.
+        </p>
+      </div>
+    </main>
+  </div>
+</body>
+</html>
