@@ -1,17 +1,15 @@
-import { Router } from 'express';
-import { pool } from '../db.js';
+import { Router } from "express";
+import { pool } from "../db.js";
 
 const router = Router();
 
 function validarCodigo(valor, campo) {
   if (
-    typeof valor !== 'string' ||
-    valor.trim() === '' ||
+    typeof valor !== "string" ||
+    valor.trim() === "" ||
     valor.trim().length > 20
   ) {
-    const error = new Error(
-      `${campo} debe tener entre 1 y 20 caracteres.`
-    );
+    const error = new Error(`${campo} debe tener entre 1 y 20 caracteres.`);
     error.status = 400;
     throw error;
   }
@@ -20,7 +18,7 @@ function validarCodigo(valor, campo) {
 }
 
 // Disponibilidad calculada según integrantes y asignaciones abiertas.
-router.get('/', async (req, res, next) => {
+router.get("/", async (req, res, next) => {
   try {
     const resultado = await pool.query(`
       WITH resumen AS (
@@ -33,6 +31,7 @@ router.get('/', async (req, res, next) => {
             SELECT COUNT(DISTINCT m.cod_personal)
             FROM membresia m
             WHERE m.cod_brigada = b.cod_brigada
+              AND m.activa
               AND m.fecha_ingreso <= CURRENT_DATE
               AND (
                 m.fecha_salida IS NULL
@@ -64,8 +63,22 @@ router.get('/', async (req, res, next) => {
   }
 });
 
-// Consultar las últimas 100 asignaciones.
-router.get('/asignaciones', async (req, res, next) => {
+// Información de integrantes para la consulta interna, sin documento ni teléfono.
+router.get("/integrantes", async (req, res, next) => {
+  try {
+    const r =
+      await pool.query(`SELECT m.cod_membresia,m.cod_brigada,m.cod_personal,m.fecha_ingreso,m.fecha_salida,m.activa,
+    p.nombre_completo,p.especialidad,
+    (m.activa AND m.fecha_ingreso<=CURRENT_DATE AND (m.fecha_salida IS NULL OR m.fecha_salida>=CURRENT_DATE)) AS vigente
+    FROM membresia m JOIN personal p USING(cod_personal) ORDER BY p.nombre_completo,m.fecha_ingreso DESC`);
+    res.json(r.rows);
+  } catch (error) {
+    next(error);
+  }
+});
+
+// Consultar las últimas 500 asignaciones.
+router.get("/asignaciones", async (req, res, next) => {
   try {
     const resultado = await pool.query(`
       SELECT
@@ -90,7 +103,7 @@ router.get('/asignaciones', async (req, res, next) => {
       JOIN emergencia em
         ON em.cod_emergencia = sa.cod_emergencia
       ORDER BY a.fecha_hora_asignacion DESC, a.cod_asignacion
-      LIMIT 100
+      LIMIT 500
     `);
 
     res.json(resultado.rows);
@@ -100,31 +113,28 @@ router.get('/asignaciones', async (req, res, next) => {
 });
 
 // Asignar una brigada disponible.
-router.post('/asignaciones', async (req, res, next) => {
+router.post("/asignaciones", async (req, res, next) => {
   try {
-    const codigo = validarCodigo(
-      req.body?.cod_asignacion, 'cod_asignacion'
-    );
+    const codigo = validarCodigo(req.body?.cod_asignacion, "cod_asignacion");
 
-    const solicitud = validarCodigo(
-      req.body?.cod_solicitud, 'cod_solicitud'
-    );
+    const solicitud = validarCodigo(req.body?.cod_solicitud, "cod_solicitud");
 
-    const brigada = validarCodigo(
-      req.body?.cod_brigada, 'cod_brigada'
-    );
+    const brigada = validarCodigo(req.body?.cod_brigada, "cod_brigada");
 
-    const resultado = await pool.query(`
+    const resultado = await pool.query(
+      `
       SELECT asignar_brigada(
         $1::varchar,
         $2::varchar,
         $3::varchar
       ) AS cod_asignacion
-    `, [codigo, solicitud, brigada]);
+    `,
+      [codigo, solicitud, brigada],
+    );
 
     res.status(201).json({
-      mensaje: 'Brigada asignada correctamente.',
-      cod_asignacion: resultado.rows[0].cod_asignacion
+      mensaje: "Brigada asignada correctamente.",
+      cod_asignacion: resultado.rows[0].cod_asignacion,
     });
   } catch (error) {
     next(error);
@@ -132,21 +142,22 @@ router.post('/asignaciones', async (req, res, next) => {
 });
 
 // Finalizar una asignación y liberar la brigada.
-router.patch('/asignaciones/:codigo/finalizar', async (req, res, next) => {
+router.patch("/asignaciones/:codigo/finalizar", async (req, res, next) => {
   try {
-    const codigo = validarCodigo(
-      req.params.codigo, 'cod_asignacion'
-    );
+    const codigo = validarCodigo(req.params.codigo, "cod_asignacion");
 
-    const resultado = await pool.query(`
+    const resultado = await pool.query(
+      `
       SELECT finalizar_asignacion(
         $1::varchar
       ) AS cod_asignacion
-    `, [codigo]);
+    `,
+      [codigo],
+    );
 
     res.json({
-      mensaje: 'Asignación finalizada correctamente.',
-      cod_asignacion: resultado.rows[0].cod_asignacion
+      mensaje: "Asignación finalizada correctamente.",
+      cod_asignacion: resultado.rows[0].cod_asignacion,
     });
   } catch (error) {
     next(error);
@@ -156,39 +167,40 @@ router.patch('/asignaciones/:codigo/finalizar', async (req, res, next) => {
 router.use((error, req, res, next) => {
   if (error.status === 400) {
     return res.status(400).json({
-      error: error.message
+      error: error.message,
     });
   }
 
-  if (error.code === '23505') {
+  if (error.code === "23505") {
     return res.status(409).json({
-      error: 'El código está duplicado o la brigada ya tiene una asignación abierta.',
-      restriccion: error.constraint
+      error:
+        "El código está duplicado o la brigada ya tiene una asignación abierta.",
+      restriccion: error.constraint,
     });
   }
 
-  if (error.code === '23503') {
+  if (error.code === "23503") {
     return res.status(409).json({
-      error: 'La solicitud o brigada indicada no existe.'
+      error: "La solicitud o brigada indicada no existe.",
     });
   }
 
-  if (error.code === 'P0001') {
+  if (error.code === "P0001") {
     return res.status(422).json({
-      error: error.message
+      error: error.message,
     });
   }
 
-  if (['23514', '23502'].includes(error.code)) {
+  if (["23514", "23502"].includes(error.code)) {
     return res.status(422).json({
-      error: 'Los datos incumplen las restricciones de la asignación.',
-      restriccion: error.constraint
+      error: "Los datos incumplen las restricciones de la asignación.",
+      restriccion: error.constraint,
     });
   }
 
-  if (['22001', '22P02'].includes(error.code)) {
+  if (["22001", "22P02"].includes(error.code)) {
     return res.status(400).json({
-      error: 'Algún código tiene un formato o longitud inválidos.'
+      error: "Algún código tiene un formato o longitud inválidos.",
     });
   }
 

@@ -1,16 +1,16 @@
-import { Router } from 'express';
-import { pool } from '../db.js';
+import { Router } from "express";
+import { pool } from "../db.js";
 
 const router = Router();
 
 function validarTexto(valor, campo, longitud) {
   if (
-    typeof valor !== 'string' ||
-    valor.trim() === '' ||
+    typeof valor !== "string" ||
+    valor.trim() === "" ||
     valor.trim().length > longitud
   ) {
     const error = new Error(
-      `${campo} debe tener entre 1 y ${longitud} caracteres.`
+      `${campo} debe tener entre 1 y ${longitud} caracteres.`,
     );
     error.status = 400;
     throw error;
@@ -19,8 +19,8 @@ function validarTexto(valor, campo, longitud) {
   return valor.trim();
 }
 
-// Consultar las últimas 100 entregas con sus suministros.
-router.get('/', async (req, res, next) => {
+// Consultar las últimas 500 entregas con sus suministros.
+router.get("/", async (req, res, next) => {
   try {
     const resultado = await pool.query(`
       SELECT
@@ -52,7 +52,7 @@ router.get('/', async (req, res, next) => {
       JOIN almacen a
         ON a.cod_almacen = e.cod_almacen
       ORDER BY e.fecha_hora DESC, e.cod_entrega
-      LIMIT 100
+      LIMIT 500
     `);
 
     res.json(resultado.rows);
@@ -62,25 +62,27 @@ router.get('/', async (req, res, next) => {
 });
 
 // Cantidades solicitadas, entregadas y pendientes.
-router.get('/pendientes/:codigo', async (req, res, next) => {
+router.get("/pendientes/:codigo", async (req, res, next) => {
   try {
-    const codigo = validarTexto(
-      req.params.codigo, 'cod_solicitud', 20
-    );
+    const codigo = validarTexto(req.params.codigo, "cod_solicitud", 20);
 
-    const solicitud = await pool.query(`
+    const solicitud = await pool.query(
+      `
       SELECT cod_solicitud
       FROM solicitud_ayuda
       WHERE cod_solicitud = $1
-    `, [codigo]);
+    `,
+      [codigo],
+    );
 
     if (solicitud.rowCount === 0) {
       return res.status(404).json({
-        error: 'La solicitud no existe.'
+        error: "La solicitud no existe.",
       });
     }
 
-    const resultado = await pool.query(`
+    const resultado = await pool.query(
+      `
       WITH entregado AS (
         SELECT
           de.cod_suministro,
@@ -108,7 +110,9 @@ router.get('/pendientes/:codigo', async (req, res, next) => {
         ON en.cod_suministro = ds.cod_suministro
       WHERE ds.cod_solicitud = $1
       ORDER BY s.nombre, ds.cod_suministro
-    `, [codigo]);
+    `,
+      [codigo],
+    );
 
     res.json(resultado.rows);
   } catch (error) {
@@ -117,48 +121,43 @@ router.get('/pendientes/:codigo', async (req, res, next) => {
 });
 
 // La función SQL registra la entrega y descuenta el stock.
-router.post('/', async (req, res, next) => {
+router.post("/", async (req, res, next) => {
   try {
     const datos = req.body;
 
-    const codigo = validarTexto(
-      datos?.cod_entrega, 'cod_entrega', 20
-    );
+    const codigo = validarTexto(datos?.cod_entrega, "cod_entrega", 20);
 
-    const solicitud = validarTexto(
-      datos?.cod_solicitud, 'cod_solicitud', 20
-    );
+    const solicitud = validarTexto(datos?.cod_solicitud, "cod_solicitud", 20);
 
-    const almacen = validarTexto(
-      datos?.cod_almacen, 'cod_almacen', 20
-    );
+    const almacen = validarTexto(datos?.cod_almacen, "cod_almacen", 20);
 
     const receptor = validarTexto(
-      datos?.nombre_receptor, 'nombre_receptor', 150
+      datos?.nombre_receptor,
+      "nombre_receptor",
+      150,
     );
 
     if (!Array.isArray(datos.detalles) || datos.detalles.length === 0) {
       return res.status(400).json({
-        error: 'Debe indicar al menos un suministro para entregar.'
+        error: "Debe indicar al menos un suministro para entregar.",
       });
     }
 
     for (const detalle of datos.detalles) {
-      validarTexto(
-        detalle?.cod_suministro, 'cod_suministro', 20
-      );
+      validarTexto(detalle?.cod_suministro, "cod_suministro", 20);
 
       if (
-        typeof detalle?.cantidad_entregada !== 'number' ||
+        typeof detalle?.cantidad_entregada !== "number" ||
         !Number.isFinite(detalle.cantidad_entregada)
       ) {
         return res.status(400).json({
-          error: 'Cada cantidad entregada debe ser un número.'
+          error: "Cada cantidad entregada debe ser un número.",
         });
       }
     }
 
-    const resultado = await pool.query(`
+    const resultado = await pool.query(
+      `
       SELECT registrar_entrega(
         $1::varchar,
         $2::varchar,
@@ -166,17 +165,13 @@ router.post('/', async (req, res, next) => {
         $4::varchar,
         $5::jsonb
       ) AS cod_entrega
-    `, [
-      codigo,
-      solicitud,
-      almacen,
-      receptor,
-      JSON.stringify(datos.detalles)
-    ]);
+    `,
+      [codigo, solicitud, almacen, receptor, JSON.stringify(datos.detalles)],
+    );
 
     res.status(201).json({
-      mensaje: 'Entrega registrada y stock actualizado.',
-      cod_entrega: resultado.rows[0].cod_entrega
+      mensaje: "Entrega registrada y stock actualizado.",
+      cod_entrega: resultado.rows[0].cod_entrega,
     });
   } catch (error) {
     next(error);
@@ -188,33 +183,33 @@ router.use((error, req, res, next) => {
     return res.status(400).json({ error: error.message });
   }
 
-  if (error.code === '23505') {
+  if (error.code === "23505") {
     return res.status(409).json({
-      error: 'La entrega o alguno de sus detalles está duplicado.',
-      restriccion: error.constraint
+      error: "La entrega o alguno de sus detalles está duplicado.",
+      restriccion: error.constraint,
     });
   }
 
-  if (error.code === '23503') {
+  if (error.code === "23503") {
     return res.status(409).json({
-      error: 'Alguno de los registros relacionados no existe.'
+      error: "Alguno de los registros relacionados no existe.",
     });
   }
 
-  if (error.code === 'P0001') {
+  if (error.code === "P0001") {
     return res.status(422).json({ error: error.message });
   }
 
-  if (['23514', '23502', '22003'].includes(error.code)) {
+  if (["23514", "23502", "22003"].includes(error.code)) {
     return res.status(422).json({
-      error: 'Los datos incumplen las restricciones de la entrega.',
-      restriccion: error.constraint
+      error: "Los datos incumplen las restricciones de la entrega.",
+      restriccion: error.constraint,
     });
   }
 
-  if (['22001', '22P02'].includes(error.code)) {
+  if (["22001", "22P02"].includes(error.code)) {
     return res.status(400).json({
-      error: 'Algún dato tiene un formato o longitud inválidos.'
+      error: "Algún dato tiene un formato o longitud inválidos.",
     });
   }
 

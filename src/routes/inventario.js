@@ -1,5 +1,5 @@
-import { Router } from 'express';
-import { pool } from '../db.js';
+import { Router } from "express";
+import { pool } from "../db.js";
 
 const router = Router();
 
@@ -11,8 +11,8 @@ function errorValidacion(mensaje) {
 
 function codigoValido(valor, campo) {
   if (
-    typeof valor !== 'string' ||
-    valor.trim() === '' ||
+    typeof valor !== "string" ||
+    valor.trim() === "" ||
     valor.trim().length > 20
   ) {
     throw errorValidacion(`${campo} debe tener entre 1 y 20 caracteres.`);
@@ -26,7 +26,7 @@ function textoOpcional(valor, longitud, campo) {
     return null;
   }
 
-  if (typeof valor !== 'string' || valor.trim().length > longitud) {
+  if (typeof valor !== "string" || valor.trim().length > longitud) {
     throw errorValidacion(`El campo ${campo} no es válido.`);
   }
 
@@ -34,7 +34,7 @@ function textoOpcional(valor, longitud, campo) {
 }
 
 // Catálogo para los formularios.
-router.get('/suministros', async (req, res, next) => {
+router.get("/suministros", async (req, res, next) => {
   try {
     const resultado = await pool.query(`
       SELECT
@@ -52,7 +52,7 @@ router.get('/suministros', async (req, res, next) => {
   }
 });
 
-router.get('/almacenes', async (req, res, next) => {
+router.get("/almacenes", async (req, res, next) => {
   try {
     const resultado = await pool.query(`
       SELECT cod_almacen, nombre, direccion
@@ -67,13 +67,15 @@ router.get('/almacenes', async (req, res, next) => {
 });
 
 // Stock por almacén y suministro.
-router.get('/stock', async (req, res, next) => {
+router.get("/stock", async (req, res, next) => {
   try {
-    const almacen = req.query.almacen === undefined
-      ? null
-      : codigoValido(req.query.almacen, 'almacen');
+    const almacen =
+      req.query.almacen === undefined
+        ? null
+        : codigoValido(req.query.almacen, "almacen");
 
-    const resultado = await pool.query(`
+    const resultado = await pool.query(
+      `
       SELECT
         ex.cod_almacen,
         a.nombre AS almacen,
@@ -91,7 +93,9 @@ router.get('/stock', async (req, res, next) => {
         OR ex.cod_almacen = $1
       )
       ORDER BY a.nombre, s.nombre, ex.cod_suministro
-    `, [almacen]);
+    `,
+      [almacen],
+    );
 
     res.json(resultado.rows);
   } catch (error) {
@@ -99,8 +103,8 @@ router.get('/stock', async (req, res, next) => {
   }
 });
 
-// Historial de los últimos 100 ingresos.
-router.get('/ingresos', async (req, res, next) => {
+// Historial de los últimos 500 ingresos.
+router.get("/ingresos", async (req, res, next) => {
   try {
     const resultado = await pool.query(`
       SELECT
@@ -121,7 +125,7 @@ router.get('/ingresos', async (req, res, next) => {
       JOIN suministro s
         ON s.cod_suministro = i.cod_suministro
       ORDER BY i.fecha_hora_registro DESC, i.cod_ingreso
-      LIMIT 100
+      LIMIT 500
     `);
 
     res.json(resultado.rows);
@@ -131,41 +135,35 @@ router.get('/ingresos', async (req, res, next) => {
 });
 
 // Registrar el ingreso y aumentar el stock de forma atómica.
-router.post('/ingresos', async (req, res, next) => {
+router.post("/ingresos", async (req, res, next) => {
   try {
     const datos = req.body;
 
-    const codigo = codigoValido(datos?.cod_ingreso, 'cod_ingreso');
-    const almacen = codigoValido(datos?.cod_almacen, 'cod_almacen');
-    const suministro = codigoValido(
-      datos?.cod_suministro,
-      'cod_suministro'
-    );
+    const codigo = codigoValido(datos?.cod_ingreso, "cod_ingreso");
+    const almacen = codigoValido(datos?.cod_almacen, "cod_almacen");
+    const suministro = codigoValido(datos?.cod_suministro, "cod_suministro");
 
     if (
-      typeof datos.cantidad_ingresada !== 'number' ||
+      typeof datos.cantidad_ingresada !== "number" ||
       !Number.isFinite(datos.cantidad_ingresada)
     ) {
-      throw errorValidacion('La cantidad ingresada debe ser un número.');
+      throw errorValidacion("La cantidad ingresada debe ser un número.");
     }
 
     if (
-      typeof datos.origen !== 'string' ||
-      datos.origen.trim() === '' ||
+      typeof datos.origen !== "string" ||
+      datos.origen.trim() === "" ||
       datos.origen.trim().length > 150
     ) {
-      throw errorValidacion('El origen debe tener entre 1 y 150 caracteres.');
+      throw errorValidacion("El origen debe tener entre 1 y 150 caracteres.");
     }
 
-    const referencia = textoOpcional(
-      datos.referencia, 100, 'referencia'
-    );
+    const referencia = textoOpcional(datos.referencia, 100, "referencia");
 
-    const observacion = textoOpcional(
-      datos.observacion, 500, 'observacion'
-    );
+    const observacion = textoOpcional(datos.observacion, 500, "observacion");
 
-    const resultado = await pool.query(`
+    const resultado = await pool.query(
+      `
       SELECT registrar_ingreso_suministro(
         $1::varchar,
         $2::varchar,
@@ -175,20 +173,22 @@ router.post('/ingresos', async (req, res, next) => {
         $6::varchar,
         $7::varchar
       ) AS stock_actual
-    `, [
-      codigo,
-      almacen,
-      suministro,
-      datos.cantidad_ingresada,
-      datos.origen.trim(),
-      referencia,
-      observacion
-    ]);
+    `,
+      [
+        codigo,
+        almacen,
+        suministro,
+        datos.cantidad_ingresada,
+        datos.origen.trim(),
+        referencia,
+        observacion,
+      ],
+    );
 
     res.status(201).json({
-      mensaje: 'Ingreso registrado correctamente.',
+      mensaje: "Ingreso registrado correctamente.",
       cod_ingreso: codigo,
-      stock_actual: resultado.rows[0].stock_actual
+      stock_actual: resultado.rows[0].stock_actual,
     });
   } catch (error) {
     next(error);
@@ -200,33 +200,33 @@ router.use((error, req, res, next) => {
     return res.status(400).json({ error: error.message });
   }
 
-  if (error.code === '23505') {
+  if (error.code === "23505") {
     return res.status(409).json({
-      error: 'Ya existe un ingreso con ese código.',
-      restriccion: error.constraint
+      error: "Ya existe un ingreso con ese código.",
+      restriccion: error.constraint,
     });
   }
 
-  if (error.code === '23503') {
+  if (error.code === "23503") {
     return res.status(409).json({
-      error: 'El almacén o suministro indicado no existe.'
+      error: "El almacén o suministro indicado no existe.",
     });
   }
 
-  if (error.code === 'P0001') {
+  if (error.code === "P0001") {
     return res.status(422).json({ error: error.message });
   }
 
-  if (['23514', '23502', '22003'].includes(error.code)) {
+  if (["23514", "23502", "22003"].includes(error.code)) {
     return res.status(422).json({
-      error: 'Los datos incumplen las restricciones del inventario.',
-      restriccion: error.constraint
+      error: "Los datos incumplen las restricciones del inventario.",
+      restriccion: error.constraint,
     });
   }
 
-  if (['22001', '22P02'].includes(error.code)) {
+  if (["22001", "22P02"].includes(error.code)) {
     return res.status(400).json({
-      error: 'Algún dato tiene un formato o longitud inválidos.'
+      error: "Algún dato tiene un formato o longitud inválidos.",
     });
   }
 
