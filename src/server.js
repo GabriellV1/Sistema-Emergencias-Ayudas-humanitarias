@@ -3,6 +3,7 @@ import { pool } from './db.js';
 import solicitudesRouter from './routes/solicitudes.js';
 import reportesRouter from './routes/reportes.js';
 import expedientesRouter from './routes/expedientes.js';
+import inventarioRouter from './routes/inventario.js';
 
 const app = express();
 const port = Number(process.env.PORT || 3000);
@@ -12,6 +13,8 @@ app.use(express.json({ limit: '1mb' }));
 app.use('/api/solicitudes', solicitudesRouter);
 app.use('/api/reportes', reportesRouter);
 app.use('/api/expedientes', expedientesRouter);
+app.use('/api/inventario', inventarioRouter);
+
 
 app.get('/', (req, res) => {
   res.json({
