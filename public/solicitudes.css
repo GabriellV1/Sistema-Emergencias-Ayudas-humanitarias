@@ -1,0 +1,31 @@
+.sol-buscador { padding: 18px 24px; border-bottom: 1px solid #e6e8eb; }
+.sol-buscador input { width: 100%; max-width: 520px; padding: 12px 14px; border: 1px solid #d8dde3; border-radius: 9px; font: inherit; }
+.sol-acciones { display: flex; gap: 8px; }
+.sol-peligro { background: #a64a4a; color: white; }
+.sol-peligro:hover { background: #873b3b; }
+.sol-acciones button:disabled { cursor: not-allowed; opacity: .4; }
+.sol-dialog { width: min(800px, 94vw); max-height: 88vh; padding: 28px; border: 1px solid #e0e4e9; border-radius: 16px; color: #242830; box-shadow: 0 24px 90px #0003; }
+.sol-dialog::backdrop { background: #11182799; }
+.sol-dialog h2 { font-size: 22px; margin-bottom: 8px; }
+.sol-form { margin-top: 24px; }
+.sol-form fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+.sol-form fieldset:disabled { opacity: .65; }
+.sol-form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.sol-dialog label { display: flex; flex-direction: column; gap: 8px; min-width: 0; font-size: 12px; font-weight: 600; }
+.sol-dialog input, .sol-dialog select, .sol-dialog textarea { width: 100%; min-width: 0; padding: 11px 12px; border: 1px solid #d8dde3; border-radius: 8px; background: white; color: #242830; font: inherit; font-weight: 400; }
+.sol-dialog input[readonly] { background: #f1f3f5; color: #707985; }
+.sol-dialog textarea { resize: vertical; }
+.sol-ancho { grid-column: 1 / -1; }
+.sol-subtitulo { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 24px; }
+.sol-subtitulo h3 { margin: 0; font-size: 14px; }
+.sol-detalle { display: grid; grid-template-columns: minmax(0, 1fr) 140px auto; gap: 12px; align-items: end; margin-top: 15px; }
+.sol-form-footer { display: flex; justify-content: flex-end; gap: 10px; margin-top: 26px; }
+.sol-error { margin-top: 18px; margin-bottom: 0; }
+.sol-aviso.sol-exito { border-color: #b8dcc7; background: #edf8f1; color: #276045; }
+@media(max-width: 600px) {
+  .sol-form-grid { grid-template-columns: 1fr; }
+  .sol-detalle { grid-template-columns: minmax(0, 1fr) 100px; }
+  .sol-detalle button { grid-column: 1 / -1; }
+  .sol-dialog { padding: 20px; }
+  .sol-panel .panel-heading { align-items: flex-start; flex-direction: column; }
+}
