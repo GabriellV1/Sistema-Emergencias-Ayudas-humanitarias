@@ -2,6 +2,7 @@ import express from 'express';
 import { fileURLToPath } from 'node:url';
 import { pool } from './db.js';
 import solicitudesRouter from './routes/solicitudes.js';
+import emergenciasRouter from './routes/emergencias.js';
 import reportesRouter from './routes/reportes.js';
 import expedientesRouter from './routes/expedientes.js';
 import inventarioRouter from './routes/inventario.js';
@@ -35,6 +36,7 @@ app.use('/api', (req, res, next) => {
 }, verificarOrigen, cargarUsuario);
 
 app.use('/api/auth', authRouter);
+app.use('/api/emergencias', emergenciasRouter);
 
 // Información destinada a la consulta pública.
 app.get('/api/emergencias', async (req, res, next) => {
