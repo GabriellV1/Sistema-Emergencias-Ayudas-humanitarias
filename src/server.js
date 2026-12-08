@@ -6,11 +6,19 @@ import expedientesRouter from './routes/expedientes.js';
 import inventarioRouter from './routes/inventario.js';
 import entregasRouter from './routes/entregas.js';
 import brigadasRouter from './routes/brigadas.js';
+import { fileURLToPath } from 'node:url';
 
 const app = express();
 const port = Number(process.env.PORT || 3000);
 
 app.disable('x-powered-by');
+
+app.use(
+  express.static(
+    fileURLToPath(new URL('../public/', import.meta.url))
+  )
+); 
+
 app.use(express.json({ limit: '1mb' }));
 app.use('/api/solicitudes', solicitudesRouter);
 app.use('/api/reportes', reportesRouter);
