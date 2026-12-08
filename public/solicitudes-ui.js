@@ -1,3 +1,5 @@
+import { registrarEmergencia } from './registrar-emergencia.js';
+
 let mensajePendiente = '';
 
 function escapar(valor) {
@@ -128,7 +130,11 @@ export async function mostrarGestionSolicitudes({
           <fieldset>
             <div class="sol-form-grid">
               <label>Código de solicitud<input name="codigo" required maxlength="20" value="${escapar(solicitud?.cod_solicitud ?? `SOL${Date.now()}`)}" ${solicitud ? 'readonly' : ''}></label>
-              <label>Emergencia<select name="emergencia" required><option value="">Selecciona una emergencia</option>${opciones(emergencias, solicitud?.cod_emergencia, 'cod_emergencia', (e) => `${e.cod_emergencia} · ${e.tipo_desastre} · ${e.ubicacion}`)}</select></label>
+              <div>
+                <label>Emergencia registrada<select name="emergencia" required><option value="">Selecciona una emergencia</option>${opciones(emergencias, solicitud?.cod_emergencia, 'cod_emergencia', (e) => `${e.cod_emergencia} · ${e.tipo_desastre} · ${e.ubicacion}`)}</select></label>
+                <button class="button button-secondary" type="button" id="sol-nueva-emergencia" style="margin-top:8px">+ Registrar emergencia</button>
+                <p id="sol-emergencia-aviso" class="panel-description" role="status">Si la emergencia no aparece, regístrala con su tipo y ubicación.</p>
+              </div>
               <label>Prioridad<select name="prioridad" required>${opciones([{valor:'baja',nombre:'Baja'},{valor:'media',nombre:'Media'},{valor:'alta',nombre:'Alta'}], solicitud?.prioridad ?? 'media', 'valor', (p) => p.nombre)}</select></label>
               <label class="sol-ancho">Descripción de la necesidad<textarea name="descripcion" required maxlength="1000" rows="3">${escapar(solicitud?.descripcion_necesidad ?? '')}</textarea></label>
             </div>
@@ -143,6 +149,30 @@ export async function mostrarGestionSolicitudes({
 
       const formulario = dialogo.querySelector('form');
       const detalles = dialogo.querySelector('#sol-detalles');
+      const nuevaEmergencia = dialogo.querySelector('#sol-nueva-emergencia');
+      nuevaEmergencia.addEventListener('click', async () => {
+        nuevaEmergencia.disabled = true;
+        try {
+          const registrada = await registrarEmergencia();
+          if (!registrada || !formulario.isConnected) return;
+          if (!emergencias.some((e) => e.cod_emergencia === registrada.cod_emergencia)) {
+            emergencias.push(registrada);
+          }
+          const selector = formulario.elements.emergencia;
+          if (![...selector.options].some((o) => o.value === registrada.cod_emergencia)) {
+            const opcion = document.createElement('option');
+            opcion.value = registrada.cod_emergencia;
+            opcion.textContent = `${registrada.cod_emergencia} · ${registrada.tipo_desastre} · ${registrada.ubicacion}`;
+            selector.append(opcion);
+          }
+          selector.value = registrada.cod_emergencia;
+          dialogo.querySelector('#sol-emergencia-aviso').textContent = 'Emergencia registrada y seleccionada. Completa y guarda la solicitud.';
+        } catch (error) {
+          mensajeFormulario(error);
+        } finally {
+          nuevaEmergencia.disabled = false;
+        }
+      });
 
       function agregarDetalle(detalle = {}) {
         const fila = document.createElement('div');
