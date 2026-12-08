@@ -6,7 +6,9 @@
   "type": "module",
   "scripts": {
     "start": "node --env-file=.env src/server.js",
-    "dev": "node --env-file=.env --watch src/server.js"
+    "dev": "node --env-file=.env --watch src/server.js",
+    "verificar": "node --env-file=.env scripts/verificar_entrega.js",
+    "verificar:operaciones": "node --env-file=.env scripts/verificar_entrega.js --operaciones"
   },
   "engines": {
     "node": ">=24"
