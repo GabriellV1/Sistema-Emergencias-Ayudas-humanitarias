@@ -1,242 +1,118 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Consulta de emergencias | Arequipa</title>
-  <link rel="stylesheet" href="/styles.css">
-
-  <style>
-    .public-header {
-      background: #17191d;
-      color: white;
-    }
-
-    .public-bar {
-      max-width: 1250px;
-      margin: auto;
-      padding: 24px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 20px;
-    }
-
-    .public-brand {
-      font-weight: 700;
-      letter-spacing: 1px;
-      font-size: 13px;
-    }
-
-    .public-main {
-      max-width: 1250px;
-      margin: auto;
-      padding: 42px 24px;
-    }
-
-    .public-notice {
-      padding: 14px 18px;
-      background: #eceff2;
-      border-radius: 10px;
-      margin-bottom: 25px;
-      color: #59616c;
-      font-size: 12px;
-    }
-
-    .public-tools {
-      display: flex;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin: 26px 0;
-    }
-
-    .public-tools input {
-      flex: 1;
-      min-width: 180px;
-      padding: 13px;
-      border: 1px solid #d7dce2;
-      border-radius: 9px;
-      font: inherit;
-      background: white;
-    }
-
-    .public-grid {
-      padding: 0;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-    }
-
-    .public-grid .emergency-card {
-      background: white;
-      padding: 24px;
-    }
-
-    .public-grid time {
-      display: block;
-      color: #7e8792;
-      font-size: 11px;
-      margin: 13px 0;
-    }
-
-    @media (max-width: 600px) {
-      .public-main {
-        padding: 28px 18px;
-      }
-
-      .public-brand {
-        max-width: 160px;
-      }
-    }
-  </style>
-</head>
-
-<body>
-  <header class="public-header">
-    <div class="public-bar">
-      <span class="public-brand">+ CENTRO DE OPERACIONES</span>
-      <a class="button button-secondary" href="/login.html">
-        Acceso interno
-      </a>
-    </div>
-  </header>
-
-  <main class="public-main">
-    <p class="eyebrow">CONSULTA PÚBLICA · AREQUIPA</p>
-    <h1>Información de emergencias</h1>
-
-    <p class="page-description">
-      Consulta las ubicaciones y el estado de las emergencias registradas.
-    </p>
-
-    <div class="public-tools">
-      <input
-        id="buscar"
-        type="search"
-        aria-label="Buscar por tipo, ubicación o código"
-        placeholder="Buscar por tipo, ubicación o código"
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#17211f" />
+    <meta
+      name="description"
+      content="Consulta pública de emergencias, ubicaciones registradas y estado de atención en Arequipa."
+    />
+    <title>Emergencias en Arequipa · Consulta pública</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/styles.css" />
+    <link rel="stylesheet" href="/vendor/leaflet/leaflet.css" />
+    <script defer src="/vendor/leaflet/leaflet.js"></script>
+    <script type="module" src="/js/publico.js"></script>
+  </head>
+  <body>
+    <header class="public-header">
+      <a class="brand" href="/"
+        ><span class="logo-mark" data-icon="cross"></span
+        ><span class="brand-name"
+          >CENTRO DE OPERACIONES<small
+            >Emergencias y ayuda humanitaria · Arequipa</small
+          ></span
+        ></a
       >
-      <button id="actualizar" class="button" type="button">
-        Actualizar
-      </button>
-    </div>
-
-    <p class="public-notice">
-      Demostración académica con datos simulados.
-      Esta página no es un canal de reporte ni de atención
-      de emergencias reales.
-    </p>
-
-    <div id="error" class="alert" role="alert" hidden></div>
-
-    <p id="cantidad" class="page-description" aria-live="polite">
-      Cargando información…
-    </p>
-
-    <section
-      id="emergencias"
-      class="emergency-grid public-grid"
-      aria-live="polite"
-      aria-busy="true"
-    ></section>
-  </main>
-
-  <script type="module">
-    let registros = [];
-
-    const lista = document.querySelector('#emergencias');
-    const buscar = document.querySelector('#buscar');
-    const boton = document.querySelector('#actualizar');
-    const error = document.querySelector('#error');
-
-    function mostrar() {
-      const texto = buscar.value.trim().toLocaleLowerCase('es');
-
-      const visibles = registros.filter((fila) =>
-        [
-          fila.cod_emergencia,
-          fila.tipo_desastre,
-          fila.ubicacion
-        ].some((valor) =>
-          String(valor).toLocaleLowerCase('es').includes(texto)
-        )
-      );
-
-      lista.replaceChildren();
-
-      document.querySelector('#cantidad').textContent =
-        `${visibles.length} emergencias encontradas`;
-
-      for (const fila of visibles) {
-        const tarjeta = document.createElement('article');
-        tarjeta.className = 'emergency-card';
-
-        const codigo = document.createElement('small');
-        codigo.textContent = fila.cod_emergencia;
-
-        const titulo = document.createElement('h3');
-        titulo.textContent = fila.tipo_desastre;
-
-        const ubicacion = document.createElement('p');
-        ubicacion.textContent = fila.ubicacion;
-
-        const fecha = document.createElement('time');
-        fecha.dateTime = fila.fecha_hora_ocurrencia;
-
-        fecha.textContent = new Intl.DateTimeFormat('es-PE', {
-          dateStyle: 'medium',
-          timeStyle: 'short',
-          timeZone: 'America/Lima'
-        }).format(new Date(fila.fecha_hora_ocurrencia));
-
-        const estado = document.createElement('span');
-        estado.className = 'chip';
-        estado.textContent = fila.estado_atencion;
-
-        tarjeta.append(codigo, titulo, ubicacion, fecha, estado);
-        lista.append(tarjeta);
-      }
-
-      if (!visibles.length) {
-        lista.textContent =
-          'No hay emergencias que coincidan con la búsqueda.';
-      }
-    }
-
-    async function cargar() {
-      boton.disabled = true;
-      lista.setAttribute('aria-busy', 'true');
-      error.hidden = true;
-
-      try {
-        const respuesta = await fetch('/api/emergencias', {
-          cache: 'no-store',
-          signal: AbortSignal.timeout(15000)
-        });
-
-        if (!respuesta.ok) {
-          throw new Error('No se pudo consultar la información.');
-        }
-
-        registros = await respuesta.json();
-        mostrar();
-      } catch {
-        error.textContent =
-          'No se pudo actualizar la información. Comprueba la conexión y vuelve a intentarlo.';
-        error.hidden = false;
-
-        document.querySelector('#cantidad').textContent = registros.length
-          ? 'Se conservan los datos de la última consulta.'
-          : 'Información no disponible.';
-      } finally {
-        boton.disabled = false;
-        lista.setAttribute('aria-busy', 'false');
-      }
-    }
-
-    buscar.addEventListener('input', mostrar);
-    boton.addEventListener('click', cargar);
-
-    cargar();
-  </script>
-</body>
+      <nav class="public-nav">
+        <a href="#emergencias">Ver emergencias</a
+        ><a href="/login.html" class="btn primary"
+          >Acceso interno <span data-icon="arrow"></span
+        ></a>
+      </nav>
+    </header>
+    <main class="public-main">
+      <section class="public-hero">
+        <div>
+          <p class="eyebrow">Información pública · Arequipa, Perú</p>
+          <h1>
+            Información clara para<br />una respuesta <em>coordinada.</em>
+          </h1>
+          <p>
+            Consulta las emergencias registradas y su estado de atención. El
+            mapa muestra las ubicaciones guardadas por el equipo responsable.
+          </p>
+        </div>
+        <div class="public-summary">
+          <strong id="public-total">—</strong>
+          <p>
+            Emergencias activas<br /><span class="small muted"
+              >Registradas o en atención</span
+            >
+          </p>
+        </div>
+      </section>
+      <div class="notice amber" style="margin-bottom: 24px">
+        <strong>Proyecto académico · Datos de demostración.</strong> Los
+        registros de ejemplo son simulados. Esta página no recibe avisos
+        urgentes ni reemplaza los canales oficiales de atención.
+      </div>
+      <section class="card" id="emergencias">
+        <div class="filters" id="public-filters"></div>
+      </section>
+      <section class="public-layout">
+        <article class="card">
+          <header class="card-head">
+            <div>
+              <h2>Mapa de emergencias</h2>
+              <p id="map-caption">
+                Solo ubicaciones con coordenadas registradas
+              </p>
+            </div>
+            <span class="pill"><span class="dot"></span>Arequipa</span>
+          </header>
+          <div
+            class="map"
+            id="public-map"
+            aria-label="Mapa de emergencias en Arequipa"
+          ></div>
+          <div class="legend">
+            <span><i style="background: #b38848"></i>Registrada</span
+            ><span><i style="background: #bd6550"></i>En atención</span
+            ><span><i style="background: #4d815d"></i>Atendida</span
+            ><span><i style="background: #8c9590"></i>Cancelada</span>
+          </div>
+        </article>
+        <article class="card">
+          <header class="card-head">
+            <div>
+              <h2>Emergencias registradas</h2>
+              <p id="list-caption">Cargando información…</p>
+            </div>
+            <button
+              class="btn icon-only"
+              id="public-refresh"
+              aria-label="Actualizar emergencias"
+              data-icon="refresh"
+            ></button>
+          </header>
+          <div class="public-list" id="public-list">
+            <div class="loading"><span class="spinner"></span>Consultando…</div>
+          </div>
+          <div class="card-foot">
+            Selecciona un registro para consultar su detalle.
+          </div>
+        </article>
+      </section>
+      <footer class="public-foot">
+        <span
+          >Sistema de Emergencias y Ayuda Humanitaria · Proyecto académico</span
+        ><span id="public-updated"
+          >Las fechas se muestran en hora de Arequipa (UTC−5).</span
+        >
+      </footer>
+    </main>
+    <div class="toast-stack" id="toasts" role="status" aria-live="polite"></div>
+  </body>
 </html>

@@ -1,88 +1,69 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#151719">
-  <title>Centro de Operaciones | Ayuda Humanitaria</title>
-  <link rel="stylesheet" href="/styles.css">
-  <link rel="stylesheet" href="/solicitudes.css">
-  <script type="module" src="/panel-sesion.js"></script>
-</head>
-<body>
-  <aside class="sidebar">
-    <a class="brand" href="#resumen">
-      <span class="brand-symbol" aria-hidden="true">+</span>
-      <span>
-        <strong>CENTRO DE<br>OPERACIONES</strong>
-        <small>Emergencias y ayuda humanitaria</small>
-      </span>
-    </a>
-
-    <p class="nav-label">GESTIÓN GENERAL</p>
-
-    <nav aria-label="Navegación principal">
-      <a class="nav-item" href="#resumen" data-view="resumen">
-        <span aria-hidden="true">◈</span>
-        Resumen
-      </a>
-
-      <a class="nav-item" href="#solicitudes" data-view="solicitudes">
-        <span aria-hidden="true">▤</span>
-        Solicitudes
-      </a>
-
-      <a class="nav-item" href="#reportes" data-view="reportes">
-        <span aria-hidden="true">▥</span>
-        Reportes
-      </a>
-    </nav>
-
-    <div class="sidebar-footer">
-      <span class="connection-dot" id="connection-dot"></span>
-      <div>
-        <strong id="connection-text">Conectando</strong>
-        <small>Centro de operaciones local</small>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#17211f" />
+    <meta
+      name="description"
+      content="Panel interno de coordinación de emergencias y ayuda humanitaria en Arequipa."
+    />
+    <title>Centro de operaciones · Arequipa</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/styles.css" />
+    <link rel="stylesheet" href="/vendor/leaflet/leaflet.css" />
+    <script defer src="/vendor/leaflet/leaflet.js"></script>
+    <script type="module" src="/js/panel.js"></script>
+  </head>
+  <body>
+    <a class="sr-only" href="#content">Saltar al contenido</a>
+    <div class="app-shell" id="app">
+      <aside class="sidebar" aria-label="Menú principal">
+        <a class="brand" href="/panel#resumen"
+          ><span class="logo-mark" data-icon="cross"></span
+          ><span class="brand-name"
+            >CENTRO DE<br />OPERACIONES<small
+              >Emergencias · Arequipa</small
+            ></span
+          ></a
+        >
+        <nav class="sidebar-scroll" id="navigation"></nav>
+        <div class="sidebar-bottom">
+          <span class="dot"></span>Entorno de demostración<small
+            >PostgreSQL · Centro de operaciones local</small
+          >
+        </div>
+      </aside>
+      <button
+        class="overlay"
+        id="menu-overlay"
+        aria-label="Cerrar menú"
+      ></button>
+      <div class="main">
+        <header class="topbar">
+          <button
+            class="btn icon-only mobile-menu"
+            id="open-menu"
+            aria-label="Abrir menú"
+            data-icon="menu"
+          ></button>
+          <div class="breadcrumbs">
+            <span>Centro de operaciones</span><span>/</span
+            ><strong id="breadcrumb">Resumen</strong>
+          </div>
+          <span class="spacer"></span>
+          <div class="user-chip" id="user-chip"></div>
+          <a href="/" class="top-public"
+            >Consulta pública <span data-icon="arrow"></span></a
+          ><button class="btn small" id="logout">Cerrar sesión</button>
+        </header>
+        <main class="main-inner" id="content" tabindex="-1">
+          <div class="loading">
+            <span class="spinner"></span>Preparando el centro de operaciones…
+          </div>
+        </main>
       </div>
     </div>
-  </aside>
-
-  <div class="workspace">
-    <header class="topbar">
-      <div class="breadcrumb">
-        Centro de operaciones <span>/</span>
-        <strong id="breadcrumb-current">Resumen</strong>
-      </div>
-
-      <span class="local-badge">ENTORNO LOCAL</span>
-    </header>
-
-    <main>
-      <div class="page-heading">
-        <div>
-          <p class="eyebrow">EMERGENCIAS Y AYUDA HUMANITARIA</p>
-          <h1 id="page-title">Resumen general</h1>
-          <p class="page-description" id="page-description">
-            Información para coordinar la atención de emergencias.
-          </p>
-        </div>
-
-        <button class="button button-secondary" id="refresh" type="button">
-          <span aria-hidden="true">↻</span> Actualizar
-        </button>
-      </div>
-
-      <div class="alert" id="error-message" role="alert" hidden></div>
-
-      <section id="content" aria-live="polite" aria-busy="true">
-        <div class="empty-state">Cargando información…</div>
-      </section>
-
-      <footer class="page-footer">
-        <span>Sistema de Emergencias y Ayuda Humanitaria</span>
-        <span id="last-update">Esperando datos</span>
-      </footer>
-    </main>
-  </div>
-</body>
+    <div class="toast-stack" id="toasts" role="status" aria-live="polite"></div>
+  </body>
 </html>
