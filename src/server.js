@@ -5,6 +5,7 @@ import reportesRouter from './routes/reportes.js';
 import expedientesRouter from './routes/expedientes.js';
 import inventarioRouter from './routes/inventario.js';
 import entregasRouter from './routes/entregas.js';
+import brigadasRouter from './routes/brigadas.js';
 
 const app = express();
 const port = Number(process.env.PORT || 3000);
@@ -16,6 +17,7 @@ app.use('/api/reportes', reportesRouter);
 app.use('/api/expedientes', expedientesRouter);
 app.use('/api/inventario', inventarioRouter);
 app.use('/api/entregas', entregasRouter);
+app.use('/api/brigadas', brigadasRouter);
 
 
 app.get('/', (req, res) => {
